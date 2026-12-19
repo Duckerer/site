@@ -655,7 +655,9 @@
 
       <nav class="tabs" role="tablist" aria-label="Разделы">
         <button class="active" data-tab="home" role="tab" aria-selected="true">Главная</button>
+        <button data-tab="duckduckgram" role="tab" aria-selected="false">DuckDuckGram</button>
         <button data-tab="linuxfromhard" role="tab" aria-selected="false">LinuxFromHard</button>
+        <button data-tab="livesha256" role="tab" aria-selected="false">livesha256</button>
       </nav>
 
       <div class="theme-controls" role="group" aria-label="Оформление">
@@ -709,6 +711,45 @@
           <br>
           <a class="release-link" href="https://github.com/Duckerer/LinuxFromHard/releases/tag/v0.0.1-dev" target="_blank" rel="noopener noreferrer">
             Скачать ISO
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+        </div>
+      </section>
+
+      <section class="panel section" id="duckduckgram" role="tabpanel">
+        <div class="meta">~/duckduckgram</div>
+        <h1 class="page-title">DuckDuckGram</h1>
+        <p><strong>DuckDuckGram</strong> — Telegram-клиент на базе exteragram.</p>
+        <p>Лицензия GPL-3.0. Репозиторий на GitHub закрытый.</p>
+        <div class="release">
+          <div class="release-head">
+            <span class="release-version">DuckDuckGram</span>
+            <span class="release-date">Telegram · GPL-3.0</span>
+          </div>
+          <ul>
+            <li>Telegram-клиент на базе exteragram</li>
+            <li>Лицензия GPL-3.0</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="panel section" id="livesha256" role="tabpanel">
+        <div class="meta">~/livesha256</div>
+        <h1 class="page-title">livesha256</h1>
+        <p><strong>livesha256</strong> — гибридный (CPU+GPU) инструмент на Rust и Vulkan для хеширования SHA-256 в реальном времени, брутфорса и проверки файлов. Скорость до 3.5+ GH/s.</p>
+        <div class="release">
+          <div class="release-head">
+            <span class="release-version">livesha256</span>
+            <span class="release-date">Rust · Vulkan · GPL-3.0</span>
+          </div>
+          <ul>
+            <li>Гибридный режим CPU + GPU: SHA-NI на CPU и Vulkan Compute на GPU</li>
+            <li>Midstate-оптимизация и раскрученный шейдер для GPU</li>
+            <li>Real-time хеширование, проверка целостности файлов и поиск коллизий</li>
+            <li>До ~3.56 млрд/с на Intel Core i5-13400F + NVIDIA GeForce RTX 4060</li>
+          </ul>
+          <a class="release-link" href="https://github.com/Duckerer/livesha256" target="_blank" rel="noopener noreferrer">
+            Репозиторий
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
           </a>
         </div>
