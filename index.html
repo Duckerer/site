@@ -4,29 +4,39 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Duckerer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --bg: #05080a;
-      --panel: rgba(6, 12, 10, .72);
-      --border: rgba(0, 255, 130, .22);
-      --green: #00ff88;
-      --green-dim: #16c96b;
-      --text: #d7f5e6;
-      --muted: #7fa894;
+      --bg-deepest: #07080d;
+      --bg: #0b0d14;
+      --surface: #11141c;
+      --raised: #1a1e28;
+      --text: #eef0f5;
+      --text-secondary: #a3a9b8;
+      --text-muted: #7a8296;
+      --hairline: rgba(238, 240, 245, .08);
+      --hairline-strong: rgba(238, 240, 245, .16);
+      --accent: #3ddc84;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+      --ease: cubic-bezier(.22, 1, .36, 1);
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body { height: 100%; }
 
     body {
-      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: var(--sans);
       background: var(--bg);
       color: var(--text);
       display: flex;
       flex-direction: column;
       min-height: 100vh;
       overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
     #matrix {
@@ -35,17 +45,7 @@
       width: 100%;
       height: 100%;
       z-index: 0;
-    }
-
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, .78) 100%),
-        repeating-linear-gradient(0deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px);
+      display: block;
     }
 
     header, main, footer {
@@ -53,160 +53,302 @@
       z-index: 2;
     }
 
-    /* ── Вкладки сверху ── */
+    .shell {
+      width: 100%;
+      max-width: 1248px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* ── Шапка ── */
     header {
+      border-bottom: 1px solid var(--hairline);
+      background: rgba(7, 8, 13, .72);
+    }
+
+    .header-inner {
       display: flex;
-      justify-content: center;
-      padding: 18px 16px 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .wordmark {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .prompt {
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 7px;
+      height: 12px;
+      margin-left: 4px;
+      vertical-align: -2px;
+      background: var(--accent);
     }
 
     nav.tabs {
       display: flex;
       gap: 4px;
-      padding: 5px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--panel);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 0 24px rgba(0, 255, 136, .08);
     }
 
     nav.tabs button {
-      font: inherit;
-      font-size: .85rem;
-      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 20px;
+      color: var(--text-secondary);
       background: transparent;
-      border: 0;
+      border: 1px solid transparent;
       border-radius: 8px;
-      padding: 8px 16px;
+      height: 36px;
+      padding: 0 16px;
       cursor: pointer;
-      transition: color .2s, background .2s, box-shadow .2s;
       white-space: nowrap;
+      transition: color 160ms var(--ease), background-color 160ms var(--ease), border-color 160ms var(--ease);
     }
 
-    nav.tabs button:hover { color: var(--text); background: rgba(0, 255, 136, .07); }
+    nav.tabs button:hover {
+      color: var(--text);
+      background: var(--raised);
+    }
+
+    nav.tabs button:focus-visible,
+    .socials a:focus-visible,
+    .row-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
 
     nav.tabs button.active {
-      color: #03150c;
-      background: var(--green);
-      font-weight: 700;
-      box-shadow: 0 0 16px rgba(0, 255, 136, .45);
+      color: var(--accent);
+      background: var(--raised);
+      border-color: var(--hairline);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+      font-weight: 500;
     }
 
     /* ── Контент ── */
     main {
       flex: 1;
-      display: grid;
-      place-items: center;
-      padding: 24px 16px;
+      display: flex;
+      align-items: center;
       min-height: 0;
+      padding: 40px 0;
     }
 
     .panel {
-      width: min(620px, 100%);
-      padding: 36px 32px;
-      border: 1px solid var(--border);
+      width: min(600px, 100%);
+      padding: 40px;
+      border: 1px solid var(--hairline);
       border-radius: 16px;
-      background: var(--panel);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow: 0 0 40px rgba(0, 255, 136, .08), inset 0 0 60px rgba(0, 255, 136, .03);
-      text-align: center;
+      background: rgba(17, 20, 28, .94);
     }
 
-    .panel h1 {
-      font-size: clamp(1.6rem, 5vw, 2.4rem);
-      margin-bottom: 12px;
-      color: var(--green);
-      text-shadow: 0 0 18px rgba(0, 255, 136, .5);
-      letter-spacing: -.02em;
+    .meta {
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
     }
 
-    .panel p {
-      color: var(--muted);
-      line-height: 1.7;
-      font-size: .95rem;
-    }
+    .section { display: none; }
+    .section.active { display: block; animation: enter 240ms var(--ease); }
 
-    .panel p + p { margin-top: 8px; }
-
-    .panel .prompt { color: var(--green-dim); }
-
-    .panel ul {
-      list-style: none;
-      display: grid;
-      gap: 10px;
-      margin-top: 18px;
-      text-align: left;
-    }
-
-    .panel ul li {
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: rgba(0, 255, 136, .04);
-      font-size: .9rem;
-    }
-
-    .panel ul li span { color: var(--green); }
-
-    .section { display: none; animation: fade .28s ease; }
-    .section.active { display: block; }
-
-    @keyframes fade {
-      from { opacity: 0; transform: translateY(6px); }
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ── Соцсети снизу ── */
-    footer {
+    .section h1 {
+      font-family: var(--mono);
+      font-size: 40px;
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: -.02em;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .section h1.page-title {
+      font-size: 32px;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+
+    .section p {
+      font-size: 17px;
+      line-height: 28px;
+      color: var(--text-secondary);
+      max-width: 34rem;
+    }
+
+    .section p + p { margin-top: 12px; }
+
+    .section p strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* ── Список проектов ── */
+    .project-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .project-list li {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .project-name {
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text);
+    }
+
+    .project-desc {
+      display: block;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .row-link {
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
-      padding: 0 16px 22px;
+      width: 32px;
+      height: 32px;
+      flex: none;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      transition: color 160ms var(--ease), background-color 160ms var(--ease);
+    }
+
+    .row-link:hover { color: var(--text); background: var(--raised); }
+    .row-link svg { width: 18px; height: 18px; }
+
+    /* ── Подвал ── */
+    footer {
+      padding: 0 0 32px;
     }
 
     .socials {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      justify-content: center;
     }
 
     .socials a {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      padding: 10px 18px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--panel);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: var(--text);
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      background: rgba(17, 20, 28, .94);
+      color: var(--text-secondary);
       text-decoration: none;
-      font-size: .85rem;
-      transition: transform .2s, border-color .2s, box-shadow .2s, color .2s;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 20px;
+      transition: color 160ms var(--ease), background-color 160ms var(--ease), border-color 160ms var(--ease);
     }
 
-    .socials a svg { width: 18px; height: 18px; fill: currentColor; }
+    .socials a svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
 
     .socials a:hover {
-      transform: translateY(-2px);
-      border-color: var(--green);
-      color: var(--green);
-      box-shadow: 0 0 20px rgba(0, 255, 136, .28);
+      color: var(--text);
+      background: var(--raised);
+      border-color: var(--hairline-strong);
     }
 
-    @media (max-width: 520px) {
-      nav.tabs { width: 100%; overflow-x: auto; }
-      nav.tabs button { flex: 1; padding: 8px 10px; font-size: .78rem; }
-      .panel { padding: 26px 20px; }
+    .socials a:active { transform: scale(.98); }
+
+    @media (max-width: 720px) {
+      .shell { padding: 0 16px; }
+
+      header { background: rgba(7, 8, 13, .92); }
+
+      .header-inner {
+        flex-direction: column;
+        align-items: stretch;
+        height: auto;
+        gap: 8px;
+        padding: 12px 0;
+      }
+
+      .brand { padding: 0 4px; }
+
+      nav.tabs {
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      nav.tabs::-webkit-scrollbar { display: none; }
+
+      nav.tabs button { padding: 0 12px; }
+
+      main { padding: 24px 0; align-items: flex-start; }
+
+      .panel { padding: 24px; }
+
+      .section h1 { font-size: 32px; }
+
+      .section h1.page-title { font-size: 28px; }
+
+      .section p { font-size: 16px; line-height: 26px; }
+
+      footer { padding-bottom: 20px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .section { animation: none; }
-      .socials a { transition: none; }
+      .section.active { animation: none; }
+      nav.tabs button, .socials a, .row-link { transition: none; }
     }
   </style>
 </head>
@@ -214,51 +356,72 @@
   <canvas id="matrix" aria-hidden="true"></canvas>
 
   <header>
-    <nav class="tabs" role="tablist" aria-label="Разделы">
-      <button class="active" data-tab="home" role="tab" aria-selected="true">Главная</button>
-      <button data-tab="about" role="tab" aria-selected="false">Обо мне</button>
-      <button data-tab="projects" role="tab" aria-selected="false">Проекты</button>
-      <button data-tab="contacts" role="tab" aria-selected="false">Контакты</button>
-    </nav>
+    <div class="shell header-inner">
+      <div class="brand">
+        <a class="wordmark" href="#home" data-tab-link="home">Duckerer</a>
+        <span class="prompt">duckerer@home:~$<span class="cursor" aria-hidden="true"></span></span>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Разделы">
+        <button class="active" data-tab="home" role="tab" aria-selected="true">Главная</button>
+        <button data-tab="about" role="tab" aria-selected="false">Обо мне</button>
+        <button data-tab="projects" role="tab" aria-selected="false">Проекты</button>
+        <button data-tab="contacts" role="tab" aria-selected="false">Контакты</button>
+      </nav>
+    </div>
   </header>
 
   <main>
-    <section class="panel section active" id="home">
-      <h1>Duckerer</h1>
-      <p><span class="prompt">$</span> whoami</p>
-      <p>Добро пожаловать на мою тестовую страницу. Фон живёт своей жизнью, а вкладки сверху переключают разделы.</p>
-    </section>
+    <div class="shell">
+      <section class="panel section active" id="home" role="tabpanel">
+        <div class="meta">~/home · GitHub Pages</div>
+        <h1>Duckerer</h1>
+        <p>Личная страница разработчика. Вкладки сверху переключают разделы, код на фоне бежит сам по себе.</p>
+      </section>
 
-    <section class="panel section" id="about">
-      <h1>Обо мне</h1>
-      <p>Пишу код, ковыряю Linux и собираю всякие штуки.</p>
-      <p>Эта страница — эксперимент с GitHub Pages, canvas-анимацией и чистым CSS.</p>
-    </section>
+      <section class="panel section" id="about" role="tabpanel">
+        <div class="meta">~/about</div>
+        <h1 class="page-title">Обо мне</h1>
+        <p>Пишу код, ковыряю Linux и собираю всякие штуки.</p>
+        <p>Эта страница — эксперимент с <strong>GitHub Pages</strong>, canvas-анимацией и чистым CSS.</p>
+      </section>
 
-    <section class="panel section" id="projects">
-      <h1>Проекты</h1>
-      <ul>
-        <li><span>test-site</span> — эта самая страница</li>
-        <li><span>…</span> — здесь скоро появятся другие проекты</li>
-      </ul>
-    </section>
+      <section class="panel section" id="projects" role="tabpanel">
+        <div class="meta">~/projects</div>
+        <h1 class="page-title">Проекты</h1>
+        <ul class="project-list">
+          <li>
+            <div>
+              <span class="project-name">test-site</span>
+              <span class="project-desc">Тестовая страница на GitHub Pages</span>
+            </div>
+            <a class="row-link" href="https://github.com/Duckerer/test-site" target="_blank" rel="noopener noreferrer" aria-label="Открыть test-site на GitHub">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </a>
+          </li>
+        </ul>
+      </section>
 
-    <section class="panel section" id="contacts">
-      <h1>Контакты</h1>
-      <p>Пиши в Telegram или заглядывай на GitHub — ссылки ниже.</p>
-    </section>
+      <section class="panel section" id="contacts" role="tabpanel">
+        <div class="meta">~/contacts</div>
+        <h1 class="page-title">Контакты</h1>
+        <p>Пиши в Telegram или заглядывай на GitHub — ссылки ниже.</p>
+      </section>
+    </div>
   </main>
 
   <footer>
-    <div class="socials">
-      <a href="https://t.me/duckererer" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-        Telegram
-      </a>
-      <a href="https://github.com/Duckerer" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-        GitHub
-      </a>
+    <div class="shell">
+      <div class="socials">
+        <a href="https://t.me/duckererer" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          Telegram
+        </a>
+        <a href="https://github.com/Duckerer" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+          GitHub
+        </a>
+      </div>
     </div>
   </footer>
 
@@ -267,26 +430,44 @@
     const tabs = document.querySelectorAll('nav.tabs button');
     const sections = document.querySelectorAll('.section');
 
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        tabs.forEach(t => {
-          t.classList.remove('active');
-          t.setAttribute('aria-selected', 'false');
-        });
-        tab.classList.add('active');
-        tab.setAttribute('aria-selected', 'true');
+    function activate(id) {
+      tabs.forEach(t => {
+        const on = t.dataset.tab === id;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      sections.forEach(s => s.classList.toggle('active', s.id === id));
+    }
 
-        sections.forEach(s => s.classList.toggle('active', s.id === tab.dataset.tab));
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => activate(tab.dataset.tab));
+      tab.addEventListener('keydown', e => {
+        const i = [...tabs].indexOf(tab);
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+          next.focus();
+          activate(next.dataset.tab);
+        }
       });
     });
+
+    const wordmark = document.querySelector('.wordmark');
+    if (wordmark) {
+      wordmark.addEventListener('click', e => {
+        e.preventDefault();
+        activate(wordmark.dataset.tabLink);
+      });
+    }
 
     // ── Matrix-фон ──
     (() => {
       const canvas = document.getElementById('matrix');
       const ctx = canvas.getContext('2d');
       const glyphs = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ<>{}[]=+*#$%&@';
-      const fontSize = 16;
-      let columns, drops, rafId;
+      const fontSize = 18;
+      const stepMs = 56; // ~18 fps
+      let columns = 0, drops = [], rafId = 0, last = 0, stopped = false;
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       function resize() {
@@ -295,33 +476,39 @@
         canvas.height = Math.floor(innerHeight * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         columns = Math.ceil(innerWidth / fontSize);
-        drops = Array.from({ length: columns }, () => Math.random() * -50);
-        ctx.fillStyle = '#05080a';
+        drops = Array.from({ length: columns }, () => ({
+          y: Math.random() * -60,
+          speed: .55 + Math.random() * .7
+        }));
+        ctx.fillStyle = '#0b0d14';
         ctx.fillRect(0, 0, innerWidth, innerHeight);
       }
 
-      let last = 0;
-      function draw(now) {
-        rafId = requestAnimationFrame(draw);
-        if (now - last < 50) return; // ~20 fps
+      function drawFrame(now) {
+        if (stopped) return;
+        rafId = requestAnimationFrame(drawFrame);
+        if (now - last < stepMs) return;
         last = now;
 
-        ctx.fillStyle = 'rgba(5, 8, 10, 0.09)';
+        ctx.fillStyle = 'rgba(11, 13, 20, 0.1)';
         ctx.fillRect(0, 0, innerWidth, innerHeight);
-        ctx.font = fontSize + 'px ui-monospace, monospace';
+        ctx.font = fontSize + 'px "JetBrains Mono", ui-monospace, monospace';
+        ctx.textBaseline = 'top';
 
         for (let i = 0; i < columns; i++) {
-          const char = glyphs[Math.floor(Math.random() * glyphs.length)];
+          const d = drops[i];
           const x = i * fontSize;
-          const y = drops[i] * fontSize;
+          const y = d.y * fontSize;
+          const char = glyphs[Math.floor(Math.random() * glyphs.length)];
 
-          ctx.fillStyle = '#c8ffe0';
-          ctx.fillText(char, x, y);
-          ctx.fillStyle = 'rgba(0, 255, 136, 0.75)';
+          ctx.fillStyle = 'rgba(61, 220, 132, 0.55)';
           ctx.fillText(char, x, y - fontSize);
+          if (Math.random() > .965) ctx.fillStyle = '#b8f5d2';
+          else ctx.fillStyle = 'rgba(61, 220, 132, 0.85)';
+          ctx.fillText(char, x, y);
 
-          if (y > innerHeight && Math.random() > 0.975) drops[i] = 0;
-          drops[i] += 1;
+          if (y > innerHeight + fontSize && Math.random() > .975) d.y = 0;
+          d.y += d.speed;
         }
       }
 
@@ -329,19 +516,20 @@
       window.addEventListener('resize', resize);
 
       if (reduced) {
-        // статичный кадр без анимации
-        ctx.font = fontSize + 'px ui-monospace, monospace';
+        ctx.font = fontSize + 'px "JetBrains Mono", ui-monospace, monospace';
+        ctx.textBaseline = 'top';
         for (let i = 0; i < columns; i++) {
-          for (let r = 0; r < innerHeight / fontSize; r += 2) {
-            ctx.fillStyle = 'rgba(0, 255, 136, ' + (Math.random() * 0.35 + 0.05) + ')';
+          for (let r = 0; r < innerHeight / fontSize; r += 3) {
+            ctx.fillStyle = 'rgba(61, 220, 132, ' + (Math.random() * .22 + .04) + ')';
             ctx.fillText(glyphs[Math.floor(Math.random() * glyphs.length)], i * fontSize, r * fontSize);
           }
         }
       } else {
-        rafId = requestAnimationFrame(draw);
+        rafId = requestAnimationFrame(drawFrame);
         document.addEventListener('visibilitychange', () => {
-          if (document.hidden) cancelAnimationFrame(rafId);
-          else { last = 0; rafId = requestAnimationFrame(draw); }
+          stopped = document.hidden;
+          if (!stopped) { last = 0; rafId = requestAnimationFrame(drawFrame); }
+          else cancelAnimationFrame(rafId);
         });
       }
     })();
