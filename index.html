@@ -111,9 +111,9 @@
     }
 
     .header-inner {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
       gap: 24px;
       height: 64px;
     }
@@ -123,7 +123,11 @@
       align-items: baseline;
       gap: 16px;
       min-width: 0;
+      justify-self: start;
     }
+
+    nav.tabs { justify-self: center; }
+    .theme-controls { justify-self: end; }
 
     .wordmark {
       font-family: var(--mono);
@@ -305,6 +309,7 @@
 
     .panel {
       width: min(640px, 100%);
+      margin: 0 auto;
       padding: 40px;
       border: 1px solid var(--hairline);
       border-radius: 16px;
@@ -647,11 +652,15 @@
 
     @media (max-width: 900px) {
       .header-inner {
+        display: flex;
         flex-wrap: wrap;
         height: auto;
         gap: 8px 16px;
         padding: 12px 0;
       }
+
+      nav.tabs { justify-self: auto; }
+      .theme-controls { justify-self: auto; }
 
       .brand { order: 1; margin-right: auto; padding: 0 4px; }
       .theme-controls { order: 2; }
