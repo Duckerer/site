@@ -1,17 +1,14 @@
 <!DOCTYPE html>
-<html lang="ru" data-mode="dark" data-accent="green">
+<html lang="ru" data-mode="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Duckerer</title>
   <script>
-    // Применяем сохранённую тему до первой отрисовки, чтобы не было вспышки
     (() => {
       try {
-        const mode = localStorage.getItem('theme-mode');
-        const accent = localStorage.getItem('theme-accent');
-        if (mode === 'light' || mode === 'dark') document.documentElement.dataset.mode = mode;
-        if (['green', 'blue', 'red', 'amber', 'violet'].includes(accent)) document.documentElement.dataset.accent = accent;
+        const mode = localStorage.getItem("theme-mode");
+        if (mode === "light" || mode === "dark") document.documentElement.dataset.mode = mode;
       } catch (e) {}
     })();
   </script>
@@ -20,424 +17,135 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-deepest: #07080d;
-      --bg: #0b0d14;
-      --surface: #11141c;
-      --raised: #1a1e28;
+      --bg: #0b0d12;
+      --surface: #12151d;
+      --surface-hover: #181b25;
       --text: #eef0f5;
       --text-secondary: #a3a9b8;
       --text-muted: #7a8296;
-      --hairline: rgba(238, 240, 245, .08);
+      --hairline: rgba(238, 240, 245, .09);
       --hairline-strong: rgba(238, 240, 245, .16);
-      --header-bg: rgba(7, 8, 13, .72);
-      --panel-bg: rgba(17, 20, 28, .94);
       --accent: #3ddc84;
+      --accent-ink: #07110b;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
       --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-      --ease: cubic-bezier(.22, 1, .36, 1);
     }
 
-    /* ── Светлая тема ── */
     html[data-mode="light"] {
-      --bg-deepest: #e9edf3;
       --bg: #f5f7fa;
       --surface: #ffffff;
-      --raised: #eceff4;
+      --surface-hover: #f0f3f7;
       --text: #111827;
       --text-secondary: #4b5565;
       --text-muted: #6b7487;
       --hairline: rgba(17, 24, 39, .10);
       --hairline-strong: rgba(17, 24, 39, .18);
-      --header-bg: rgba(245, 247, 250, .86);
-      --panel-bg: rgba(255, 255, 255, .95);
       --accent: #15803d;
+      --accent-ink: #ffffff;
     }
 
-    /* ── Цветовые темы (тёмные) ── */
-    html[data-accent="blue"]   { --accent: #5aa9ff; }
-    html[data-accent="red"]    { --accent: #ff6b6b; }
-    html[data-accent="amber"]  { --accent: #f2b544; }
-    html[data-accent="violet"] { --accent: #b99aff; }
-
-    /* ── Цветовые темы (светлые) ── */
-    html[data-mode="light"][data-accent="green"]  { --accent: #15803d; }
-    html[data-mode="light"][data-accent="blue"]   { --accent: #1d4ed8; }
-    html[data-mode="light"][data-accent="red"]    { --accent: #dc2626; }
-    html[data-mode="light"][data-accent="amber"]  { --accent: #b45309; }
-    html[data-mode="light"][data-accent="violet"] { --accent: #6d28d9; }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body { height: 100%; }
-
+    html, body { min-height: 100%; }
     body {
       font-family: var(--sans);
       background: var(--bg);
       color: var(--text);
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
-      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 200ms var(--ease), color 200ms var(--ease);
     }
 
-    #matrix {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      display: block;
-    }
-
-    header, main, footer {
-      position: relative;
-      z-index: 2;
+    a { color: inherit; }
+    code, pre { font-family: var(--mono); }
+    code { font-size: 13px; color: var(--text); }
+    pre {
+      font-size: 12px;
+      line-height: 19px;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      margin: 16px 0 24px;
     }
 
     .shell {
       width: 100%;
-      max-width: 1248px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 0 32px;
+      padding: 0 24px;
     }
 
-    /* ── Шапка ── */
     header {
       border-bottom: 1px solid var(--hairline);
-      background: var(--header-bg);
-      transition: background-color 200ms var(--ease), border-color 200ms var(--ease);
     }
 
     .header-inner {
+      min-height: 64px;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 24px;
-      height: 64px;
     }
-
-    .brand {
-      display: flex;
-      align-items: baseline;
-      gap: 16px;
-      min-width: 0;
-      justify-self: start;
-    }
-
-    nav.tabs { justify-self: center; }
-    .theme-controls { justify-self: end; }
 
     .wordmark {
       font-family: var(--mono);
       font-size: 16px;
       font-weight: 500;
-      letter-spacing: 0;
-      color: var(--text);
       text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .prompt {
-      font-family: var(--mono);
-      font-size: 12px;
-      line-height: 16px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .cursor {
-      display: inline-block;
-      width: 7px;
-      height: 12px;
-      margin-left: 4px;
-      vertical-align: -2px;
-      background: var(--accent);
+      justify-self: start;
     }
 
     nav.tabs {
       display: flex;
       gap: 4px;
+      justify-self: center;
     }
 
     nav.tabs button {
       font-family: var(--mono);
       font-size: 13px;
-      font-weight: 400;
-      line-height: 20px;
       color: var(--text-secondary);
       background: transparent;
       border: 1px solid transparent;
       border-radius: 8px;
       height: 36px;
-      padding: 0 16px;
+      padding: 0 14px;
       cursor: pointer;
       white-space: nowrap;
-      transition: color 160ms var(--ease), background-color 160ms var(--ease), border-color 160ms var(--ease);
     }
 
-    nav.tabs button:hover {
+    nav.tabs button:hover { color: var(--text); background: var(--surface); }
+    nav.tabs button.active {
       color: var(--text);
-      background: var(--raised);
+      background: var(--surface);
+      border-color: var(--hairline);
     }
-
     nav.tabs button:focus-visible,
-    .socials a:focus-visible,
-    .row-link:focus-visible,
-    .swatch:focus-visible,
-    .mode-toggle:focus-visible {
+    a:focus-visible,
+    button:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
-    nav.tabs button.active {
-      color: var(--accent);
-      background: var(--raised);
-      border-color: var(--hairline);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
-      font-weight: 500;
-    }
-
-    /* ── Переключатель темы ── */
-    .theme-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: none;
-    }
-
-    .swatches {
-      display: flex;
-      gap: 4px;
-    }
-
-    .swatch {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
-    }
-
-    .swatch::before {
-      content: "";
-      width: 12px;
-      height: 12px;
-      border-radius: 4px;
-      background: var(--swatch);
-    }
-
-    .swatch:hover { background: var(--raised); }
-
-    .swatch[aria-pressed="true"] {
-      border-color: var(--hairline-strong);
-      background: var(--raised);
-    }
-
-    .swatch[data-accent-choice="green"]  { --swatch: #3ddc84; }
-    .swatch[data-accent-choice="blue"]   { --swatch: #5aa9ff; }
-    .swatch[data-accent-choice="red"]    { --swatch: #ff6b6b; }
-    .swatch[data-accent-choice="amber"]  { --swatch: #f2b544; }
-    .swatch[data-accent-choice="violet"] { --swatch: #b99aff; }
-
-    html[data-mode="light"] .swatch[data-accent-choice="green"]  { --swatch: #15803d; }
-    html[data-mode="light"] .swatch[data-accent-choice="blue"]   { --swatch: #1d4ed8; }
-    html[data-mode="light"] .swatch[data-accent-choice="red"]    { --swatch: #dc2626; }
-    html[data-mode="light"] .swatch[data-accent-choice="amber"]  { --swatch: #b45309; }
-    html[data-mode="light"] .swatch[data-accent-choice="violet"] { --swatch: #6d28d9; }
-
-    .divider {
-      width: 1px;
-      height: 20px;
-      background: var(--hairline);
-    }
+    .theme-controls { justify-self: end; }
 
     .mode-toggle {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
       width: 36px;
       height: 36px;
-      padding: 0;
-      color: var(--text-secondary);
-      background: transparent;
+      display: inline-grid;
+      place-items: center;
       border: 1px solid var(--hairline);
       border-radius: 8px;
+      background: var(--surface);
+      color: var(--text-secondary);
       cursor: pointer;
-      transition: color 160ms var(--ease), background-color 160ms var(--ease), border-color 160ms var(--ease);
     }
 
-    .mode-toggle:hover {
-      color: var(--text);
-      background: var(--raised);
-    }
-
-    .mode-toggle:active { transform: scale(.97); }
-
+    .mode-toggle:hover { color: var(--text); border-color: var(--hairline-strong); }
     .mode-toggle svg {
-      width: 18px;
-      height: 18px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .icon-sun { display: none; }
-    .icon-moon { display: block; }
-    html[data-mode="dark"] .icon-sun { display: block; }
-    html[data-mode="dark"] .icon-moon { display: none; }
-
-    /* ── Контент ── */
-    main {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      min-height: 0;
-      padding: 40px 0;
-    }
-
-    .panel {
-      width: min(640px, 100%);
-      margin: 0 auto;
-      padding: 40px;
-      border: 1px solid var(--hairline);
-      border-radius: 16px;
-      background: var(--panel-bg);
-      transition: background-color 200ms var(--ease), border-color 200ms var(--ease);
-    }
-
-    /* ── Лендинг-герой ── */
-    .hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-
-    .mark {
-      display: grid;
-      place-items: center;
-      width: 64px;
-      height: 64px;
-      margin-bottom: 24px;
-      border-radius: 16px;
-      background: var(--accent);
-      color: var(--bg);
-      font-family: var(--mono);
-      font-size: 24px;
-      font-weight: 500;
-      letter-spacing: -.02em;
-      transition: background-color 200ms var(--ease), color 200ms var(--ease);
-    }
-
-    .hero h1 {
-      font-family: var(--mono);
-      font-size: 48px;
-      font-weight: 500;
-      line-height: 1.05;
-      letter-spacing: -.03em;
-      color: var(--text);
-      margin-bottom: 12px;
-    }
-
-    .hero-sub {
-      font-family: var(--mono);
-      font-size: 13px;
-      line-height: 20px;
-      color: var(--text-muted);
-      margin-bottom: 20px;
-    }
-
-    .hero-text {
-      font-size: 17px;
-      line-height: 28px;
-      color: var(--text-secondary);
-      max-width: 30rem;
-      margin-bottom: 28px;
-    }
-
-    /* ── Релиз ── */
-    .release {
-      width: 100%;
-      margin-top: 32px;
-      padding-top: 24px;
-      border-top: 1px solid var(--hairline);
-      text-align: left;
-    }
-
-    .release-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 12px;
-    }
-
-    .release-version {
-      font-family: var(--mono);
-      font-size: 18px;
-      font-weight: 500;
-      line-height: 24px;
-      color: var(--text);
-    }
-
-    .release-date {
-      font-family: var(--mono);
-      font-size: 12px;
-      line-height: 16px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .release ul {
-      list-style: none;
-      display: grid;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .release li {
-      position: relative;
-      padding-left: 16px;
-      font-size: 15px;
-      line-height: 22px;
-      color: var(--text-secondary);
-    }
-
-    .release li::before {
-      content: "";
-      position: absolute;
-      left: 2px;
-      top: 9px;
-      width: 4px;
-      height: 4px;
-      border-radius: 1px;
-      background: var(--text-muted);
-    }
-
-    .release-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 13px;
-      line-height: 20px;
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    .release-link svg {
       width: 16px;
       height: 16px;
       fill: none;
@@ -446,228 +154,230 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
+    .mode-toggle .icon-moon { display: none; }
+    html[data-mode="light"] .mode-toggle .icon-sun { display: none; }
+    html[data-mode="light"] .mode-toggle .icon-moon { display: block; }
 
-    .release-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    main { flex: 1; padding: 48px 0 64px; }
 
-    .release-link:focus-visible, .btn:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
+    .section { display: none; }
+    .section.active { display: block; }
 
     .meta {
       font-family: var(--mono);
       font-size: 12px;
-      line-height: 16px;
       color: var(--text-muted);
-      margin-bottom: 20px;
-    }
-
-    .section { display: none; }
-    .section.active { display: block; animation: enter 240ms var(--ease); }
-
-    @keyframes enter {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .section h1 {
-      font-family: var(--mono);
-      font-size: 40px;
-      font-weight: 500;
-      line-height: 1.1;
-      letter-spacing: -.02em;
-      color: var(--text);
       margin-bottom: 16px;
     }
 
-    .section h1.page-title {
-      font-size: 32px;
+    h1 {
+      font-family: var(--mono);
+      font-size: 36px;
+      font-weight: 500;
       line-height: 1.15;
-      margin-bottom: 20px;
+      letter-spacing: -.02em;
+      margin-bottom: 16px;
     }
 
-    .section p {
-      font-size: 17px;
+    h2 {
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.3;
+      margin: 32px 0 12px;
+    }
+
+    .lead {
+      font-size: 18px;
       line-height: 28px;
       color: var(--text-secondary);
-      max-width: 34rem;
+      max-width: 40rem;
+      margin-bottom: 16px;
     }
+
+    .text {
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text-secondary);
+      max-width: 40rem;
+    }
+
+    .text + .text { margin-top: 12px; }
+    .text strong { color: var(--text); font-weight: 500; }
+
+    .hero-grid,
+    .lfh-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 20px;
+      position: sticky;
+      top: 24px;
+    }
+
+    .card-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 16px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    .facts dt { color: var(--text-muted); }
+    .facts dd { color: var(--text-secondary); text-align: right; }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      margin-bottom: 12px;
+    }
+
+    .button:hover { filter: brightness(1.06); }
+
+    .card-link {
+      display: block;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .card-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
     .section p + p { margin-top: 12px; }
 
-    .section p strong {
-      color: var(--text);
-      font-weight: 500;
-    }
-
-    /* ── Список проектов ── */
-    .project-list {
+    .project-list,
+    .feature-list {
       list-style: none;
       display: grid;
       gap: 8px;
+      margin-top: 16px;
     }
 
-    .project-list li {
+    .project-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 16px 20px;
+      padding: 14px 16px;
       border: 1px solid var(--hairline);
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--surface);
-      transition: background-color 200ms var(--ease), border-color 200ms var(--ease);
+      text-decoration: none;
     }
 
-    .project-name {
-      font-family: var(--mono);
-      font-size: 14px;
-      line-height: 20px;
-      color: var(--text);
-    }
+    .project-item:hover { background: var(--surface-hover); border-color: var(--hairline-strong); }
+    .project-name { display: block; font-family: var(--mono); font-size: 14px; color: var(--text); }
+    .project-desc { display: block; font-size: 13px; line-height: 19px; color: var(--text-muted); margin-top: 3px; }
+    .project-arrow { width: 16px; height: 16px; flex: none; color: var(--text-muted); }
+    .project-arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
-    .project-desc {
-      display: block;
-      font-size: 14px;
-      line-height: 20px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .row-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      flex: none;
-      border-radius: 8px;
+    .feature-list { gap: 12px; margin-bottom: 24px; }
+    .feature-list li {
+      font-size: 15px;
+      line-height: 23px;
       color: var(--text-secondary);
-      transition: color 160ms var(--ease), background-color 160ms var(--ease);
+      padding-left: 16px;
+      position: relative;
     }
+    .feature-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 5px;
+      height: 5px;
+      border-radius: 1px;
+      background: var(--text-muted);
+    }
+    .feature-list strong { color: var(--text); font-weight: 500; }
 
-    .row-link:hover { color: var(--text); background: var(--raised); }
-    .row-link svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-
-    /* ── Подвал ── */
     footer {
-      padding: 0 0 32px;
+      border-top: 1px solid var(--hairline);
+      padding: 20px 0 28px;
     }
 
     .socials {
       display: flex;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 16px;
     }
 
     .socials a {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      height: 40px;
-      padding: 0 16px;
-      border: 1px solid var(--hairline);
-      border-radius: 10px;
-      background: var(--panel-bg);
-      color: var(--text-secondary);
-      text-decoration: none;
       font-family: var(--mono);
       font-size: 13px;
-      line-height: 20px;
-      transition: color 160ms var(--ease), background-color 160ms var(--ease), border-color 160ms var(--ease);
+      color: var(--text-secondary);
+      text-decoration: none;
     }
 
-    .socials a svg {
-      width: 18px;
-      height: 18px;
-      flex: none;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
+    .socials a:hover { color: var(--text); }
+    .socials svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
-    .socials a:hover {
-      color: var(--text);
-      background: var(--raised);
-      border-color: var(--hairline-strong);
-    }
-
-    .socials a:active { transform: scale(.98); }
-
-    @media (max-width: 900px) {
+    @media (max-width: 820px) {
       .header-inner {
-        display: flex;
-        flex-wrap: wrap;
-        height: auto;
-        gap: 8px 16px;
+        grid-template-columns: 1fr auto;
         padding: 12px 0;
+        gap: 8px 16px;
       }
-
-      nav.tabs { justify-self: auto; }
-      .theme-controls { justify-self: auto; }
-
-      .brand { order: 1; margin-right: auto; padding: 0 4px; }
-      .theme-controls { order: 2; }
-      nav.tabs { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; }
-      nav.tabs::-webkit-scrollbar { display: none; }
-    }
-
-    @media (max-width: 720px) {
-      .shell { padding: 0 16px; }
-
-      header { background: var(--bg); }
-
-      nav.tabs button { padding: 0 12px; }
-
-      main { padding: 24px 0; align-items: flex-start; }
-
-      .panel { padding: 24px; }
-
-      .section h1 { font-size: 32px; }
-
-      .hero h1 { font-size: 36px; }
-
-      .section h1.page-title { font-size: 28px; }
-
-      .section p { font-size: 16px; line-height: 26px; }
-
-      footer { padding-bottom: 20px; }
+      nav.tabs { grid-column: 1 / -1; justify-self: start; order: 3; }
+      .theme-controls { justify-self: end; }
+      main { padding: 32px 0 48px; }
+      .hero-grid, .lfh-grid { grid-template-columns: 1fr; gap: 28px; }
+      .info-card { position: static; }
+      h1 { font-size: 30px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .section.active { animation: none; }
-      nav.tabs button, .socials a, .row-link, .swatch, .mode-toggle, body, header, .panel, .project-list li { transition: none; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
 <body>
-  <canvas id="matrix" aria-hidden="true"></canvas>
-
   <header>
     <div class="shell header-inner">
-      <div class="brand">
-        <a class="wordmark" href="#home" data-tab-link="home">Duckerer</a>
-        <span class="prompt">duckerer@home:~$<span class="cursor" aria-hidden="true"></span></span>
-      </div>
+      <a class="wordmark" href="#home" data-tab-link="home">Duckerer</a>
 
       <nav class="tabs" role="tablist" aria-label="Разделы">
         <button class="active" data-tab="home" role="tab" aria-selected="true">Главная</button>
         <button data-tab="linuxfromhard" role="tab" aria-selected="false">LinuxFromHard</button>
       </nav>
 
-      <div class="theme-controls" role="group" aria-label="Оформление">
-        <div class="swatches" role="group" aria-label="Цветовая тема">
-          <button class="swatch" data-accent-choice="green" title="Зелёная" aria-label="Зелёная тема" aria-pressed="true"></button>
-          <button class="swatch" data-accent-choice="blue" title="Синяя" aria-label="Синяя тема" aria-pressed="false"></button>
-          <button class="swatch" data-accent-choice="red" title="Красная" aria-label="Красная тема" aria-pressed="false"></button>
-          <button class="swatch" data-accent-choice="amber" title="Янтарная" aria-label="Янтарная тема" aria-pressed="false"></button>
-          <button class="swatch" data-accent-choice="violet" title="Фиолетовая" aria-label="Фиолетовая тема" aria-pressed="false"></button>
-        </div>
-        <span class="divider" aria-hidden="true"></span>
-        <button class="mode-toggle" id="modeToggle" title="Светлая тема" aria-label="Переключить на светлую тему">
+      <div class="theme-controls">
+        <button class="mode-toggle" id="modeToggle" type="button" aria-label="Переключить тему">
           <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
           <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
@@ -677,58 +387,110 @@
 
   <main>
     <div class="shell">
-      <section class="panel section active" id="home" role="tabpanel">
-        <div class="hero">
-          <div class="mark" aria-hidden="true">&gt;_</div>
-          <h1>Duckerer</h1>
-          <div class="hero-sub">GitHub Pages · HTML · CSS · Canvas</div>
-          <p class="hero-text">Личная страница разработчика. Вкладки сверху переключают разделы, код на фоне бежит сам по себе.</p>
+      <section class="section active" id="home" role="tabpanel">
+        <div class="hero-grid">
+          <div>
+            <div class="meta">duckerer</div>
+            <h1>Duckerer</h1>
+            <p class="lead">Системный софт, Linux и инструменты на C, ассемблере и Rust.</p>
+            <p class="text">Основной проект — <strong>Linux From Hard</strong>: дистрибутив Linux с собственным загрузчиком, init, системой пользователей, утилитами и ручной установкой. Также пишу Telegram-клиенты, игровые лаунчеры и утилиты.</p>
 
-          <div class="release">
-            <div class="release-head">
-              <span class="release-version">v1.0.0</span>
-              <span class="release-date">19.12.2026</span>
+            <h2>Проекты</h2>
+            <div class="project-list">
+              <a class="project-item" href="https://github.com/Duckerer/LinuxFromHard" target="_blank" rel="noopener noreferrer">
+                <span>
+                  <span class="project-name">LinuxFromHard</span>
+                  <span class="project-desc">Дистрибутив Linux на C и ассемблере с ручной установкой</span>
+                </span>
+                <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></span>
+              </a>
+              <a class="project-item" href="https://github.com/Duckerer/iDK-Launcher" target="_blank" rel="noopener noreferrer">
+                <span>
+                  <span class="project-name">iDK-Launcher</span>
+                  <span class="project-desc">Лаунчер Minecraft с Modrinth, модпаками, скинами и темами</span>
+                </span>
+                <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></span>
+              </a>
+              <a class="project-item" href="https://github.com/Duckerer/SpaceDuck" target="_blank" rel="noopener noreferrer">
+                <span>
+                  <span class="project-name">SpaceDuck</span>
+                  <span class="project-desc">Космическая аркада на canvas и Capacitor</span>
+                </span>
+                <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></span>
+              </a>
+              <a class="project-item" href="https://github.com/Duckerer/livesha256" target="_blank" rel="noopener noreferrer">
+                <span>
+                  <span class="project-name">livesha256</span>
+                  <span class="project-desc">CPU+GPU инструмент для SHA-256 на Rust и Vulkan</span>
+                </span>
+                <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></span>
+              </a>
             </div>
-            <ul>
-              <li>Вкладки, matrix-фон на canvas и ссылки на соцсети</li>
-              <li>Тёмная и светлая темы, пять цветовых акцентов</li>
-              <li>Адаптив под телефон и reduced-motion</li>
+
+            <h2>Направления</h2>
+            <ul class="feature-list">
+              <li><strong>Low-level:</strong> C, x86-64 ассемблер, прямые syscall'ы, собственный загрузчик и init.</li>
+              <li><strong>Linux:</strong> сборка из исходников, ручная установка, система пользователей и пакетный менеджер.</li>
+              <li><strong>Инструменты:</strong> CLI-утилиты, лаунчеры и приложения на Rust и веб-стеке.</li>
             </ul>
-            <a class="release-link" href="https://github.com/Duckerer/test-site/commits/main" target="_blank" rel="noopener noreferrer">
-              История изменений
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-            </a>
           </div>
+
+          <aside class="info-card">
+            <div class="card-label">Сейчас</div>
+            <div class="card-title">Linux From Hard</div>
+            <dl class="facts">
+              <dt>Релиз</dt><dd>v0.0.1-dev</dd>
+              <dt>ISO</dt><dd>133 МиБ</dd>
+              <dt>Стек</dt><dd>C / ASM</dd>
+              <dt>Лицензия</dt><dd>GPL-2.0</dd>
+            </dl>
+            <a class="card-link" href="#linuxfromhard" data-tab-link="linuxfromhard">Подробнее о проекте</a>
+          </aside>
         </div>
       </section>
 
-      <section class="panel section" id="linuxfromhard" role="tabpanel">
-        <div class="meta">~/linuxfromhard</div>
-        <h1 class="page-title">LinuxFromHard</h1>
-        <p><strong>Linux From Hard</strong> — собственный дистрибутив Linux. Загрузчик, init, сервисы, система пользователей, shell, пакетный менеджер и ручная установка написаны на C и ассемблере.</p>
-        <p>Установка выполняется только командами: MBR, LFHC-конфиг, stage2/stage3, ядро и сжатый rootfs пишутся через <code>dd</code>, <code>printf</code> и <code>xz</code>. Live ISO весит ~133 МиБ.</p>
-        <div class="release">
-          <div class="release-head">
-            <span class="release-version">v0.0.1-dev</span>
-            <span class="release-date">19.12.2026</span>
+      <section class="section" id="linuxfromhard" role="tabpanel">
+        <div class="lfh-grid">
+          <div>
+            <div class="meta">~/linuxfromhard</div>
+            <h1>LinuxFromHard</h1>
+            <p class="lead">Дистрибутив Linux на исходниках LFS 13.1 с собственными системными компонентами.</p>
+
+            <h2>Что внутри</h2>
+            <ul class="feature-list">
+              <li><strong>lfh-boot</strong> — загрузчик: MBR на ассемблере, stage2 и stage3 на C/ASM, long mode и ATA PIO.</li>
+              <li><strong>lfh-init / lfh-devd / lfh-logd / lfh-svcs</strong> — PID 1, менеджер /dev, лог ядра и сервисы.</li>
+              <li><strong>lfh-core</strong> — статические утилиты без libc: echo, cat, cp, rm, grep, mount, useradd, passwd и login.</li>
+              <li><strong>lfh-sudo / lfh-su</strong> — setuid-root хелпер с проверкой пароля по /etc/shadow.</li>
+              <li><strong>pain</strong> — пакетный менеджер: формат LFHPKG01, CRC32, база файлов и проверка целостности.</li>
+              <li>Ручная установка: MBR, LFHC-конфиг, stage2/stage3, ядро и сжатый rootfs пишутся командами dd, printf и xz.</li>
+            </ul>
+
+            <h2>Установка</h2>
+            <p class="text">Live ISO загружается в root-shell. Полная инструкция лежит на ISO как <code>/MANUAL_INSTALL.md</code> и в репозитории в <code>docs/MANUAL_INSTALL.md</code>.</p>
+            <pre><code>qemu-system-x86_64 -m 2048 -enable-kvm -cpu host \
+  -cdrom lfh-0.0.1-dev-x86_64.iso \
+  -drive file=/tmp/lfh-target.img,format=raw,if=ide,index=0 \
+  -boot d -nographic -serial mon:stdio</code></pre>
+
+            <h2>Структура</h2>
+            <p class="text"><code>bootloader/</code> — stage1/2/3 · <code>init/</code> — PID 1 и сервисы · <code>userland/</code> — lfh-core · <code>privileged/</code> — sudo/su · <code>pain/</code> — пакетный менеджер · <code>libc/</code> — lfhlibc · <code>docs/</code> — архитектура и инструкции.</p>
           </div>
-          <ul>
-            <li>Свой загрузчик lfh-boot, init lfh-init, сервисы и пользователи</li>
-            <li>Свои утилиты lfh-core, sudo/su, пакетный менеджер pain</li>
-            <li>Live ISO ~133 МиБ и ручная установка командами</li>
-          </ul>
-          <a class="release-link" href="https://github.com/Duckerer/LinuxFromHard" target="_blank" rel="noopener noreferrer">
-            Репозиторий
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-          </a>
-          <br>
-          <a class="release-link" href="https://github.com/Duckerer/LinuxFromHard/releases/tag/v0.0.1-dev" target="_blank" rel="noopener noreferrer">
-            Скачать ISO
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-          </a>
+
+          <aside class="info-card">
+            <div class="card-label">Релиз</div>
+            <div class="card-title">v0.0.1-dev</div>
+            <dl class="facts">
+              <dt>ISO</dt><dd>133 МиБ</dd>
+              <dt>Формат</dt><dd>BIOS / MBR</dd>
+              <dt>Ядро</dt><dd>Linux 7.1.8</dd>
+              <dt>Лицензия</dt><dd>GPL-2.0</dd>
+            </dl>
+            <a class="button" href="https://github.com/Duckerer/LinuxFromHard/releases/tag/v0.0.1-dev" target="_blank" rel="noopener noreferrer">Скачать ISO</a>
+            <a class="card-link" href="https://github.com/Duckerer/LinuxFromHard" target="_blank" rel="noopener noreferrer">Репозиторий на GitHub</a>
+          </aside>
         </div>
       </section>
-
     </div>
   </main>
 
@@ -748,177 +510,48 @@
   </footer>
 
   <script>
-    // ── Вкладки ──
-    const tabs = document.querySelectorAll('nav.tabs button');
-    const sections = document.querySelectorAll('.section');
+    const tabs = document.querySelectorAll("nav.tabs button");
+    const sections = document.querySelectorAll(".section");
 
     function activate(id) {
+      if (![...tabs].some(t => t.dataset.tab === id)) return;
       tabs.forEach(t => {
         const on = t.dataset.tab === id;
-        t.classList.toggle('active', on);
-        t.setAttribute('aria-selected', String(on));
+        t.classList.toggle("active", on);
+        t.setAttribute("aria-selected", String(on));
       });
-      sections.forEach(s => s.classList.toggle('active', s.id === id));
+      sections.forEach(s => s.classList.toggle("active", s.id === id));
+      if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
     }
 
     tabs.forEach(tab => {
-      tab.addEventListener('click', () => activate(tab.dataset.tab));
-      tab.addEventListener('keydown', e => {
+      tab.addEventListener("click", () => activate(tab.dataset.tab));
+      tab.addEventListener("keydown", e => {
         const i = [...tabs].indexOf(tab);
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
           e.preventDefault();
-          const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+          const next = tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
           next.focus();
           activate(next.dataset.tab);
         }
       });
     });
 
-    const wordmark = document.querySelector('.wordmark');
-    if (wordmark) {
-      wordmark.addEventListener('click', e => {
+    document.querySelectorAll("[data-tab-link]").forEach(el => {
+      el.addEventListener("click", e => {
         e.preventDefault();
-        activate(wordmark.dataset.tabLink);
-      });
-    }
-
-    // ── Matrix-фон ──
-    const Matrix = (() => {
-      const canvas = document.getElementById('matrix');
-      const ctx = canvas.getContext('2d');
-      const glyphs = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ<>{}[]=+*#$%&@';
-      const fontSize = 18;
-      const stepMs = 56; // ~18 fps
-      let columns = 0, drops = [], rafId = 0, last = 0, stopped = false;
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let bg = '11, 13, 20';
-      let accent = '61, 220, 132';
-
-      function hexToRgb(hex) {
-        hex = hex.replace('#', '').trim();
-        if (hex.length === 3) hex = [...hex].map(c => c + c).join('');
-        const n = parseInt(hex, 16);
-        return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(', ');
-      }
-
-      function readPalette() {
-        const cs = getComputedStyle(document.documentElement);
-        bg = hexToRgb(cs.getPropertyValue('--bg'));
-        accent = hexToRgb(cs.getPropertyValue('--accent'));
-      }
-
-      function clear() {
-        ctx.fillStyle = `rgb(${bg})`;
-        ctx.fillRect(0, 0, innerWidth, innerHeight);
-      }
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(innerWidth * dpr);
-        canvas.height = Math.floor(innerHeight * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        columns = Math.ceil(innerWidth / fontSize);
-        drops = Array.from({ length: columns }, () => ({
-          y: Math.random() * -60,
-          speed: .55 + Math.random() * .7
-        }));
-        clear();
-        if (reduced) drawStatic();
-      }
-
-      function drawStatic() {
-        clear();
-        ctx.font = fontSize + 'px "JetBrains Mono", ui-monospace, monospace';
-        ctx.textBaseline = 'top';
-        for (let i = 0; i < columns; i++) {
-          for (let r = 0; r < innerHeight / fontSize; r += 3) {
-            ctx.fillStyle = `rgba(${accent}, ${Math.random() * .22 + .04})`;
-            ctx.fillText(glyphs[Math.floor(Math.random() * glyphs.length)], i * fontSize, r * fontSize);
-          }
-        }
-      }
-
-      function drawFrame(now) {
-        if (stopped) return;
-        rafId = requestAnimationFrame(drawFrame);
-        if (now - last < stepMs) return;
-        last = now;
-
-        ctx.fillStyle = `rgba(${bg}, 0.1)`;
-        ctx.fillRect(0, 0, innerWidth, innerHeight);
-        ctx.font = fontSize + 'px "JetBrains Mono", ui-monospace, monospace';
-        ctx.textBaseline = 'top';
-
-        for (let i = 0; i < columns; i++) {
-          const d = drops[i];
-          const x = i * fontSize;
-          const y = d.y * fontSize;
-          const char = glyphs[Math.floor(Math.random() * glyphs.length)];
-
-          ctx.fillStyle = `rgba(${accent}, 0.55)`;
-          ctx.fillText(char, x, y - fontSize);
-          ctx.fillStyle = `rgba(${accent}, ${Math.random() > .965 ? 1 : 0.85})`;
-          ctx.fillText(char, x, y);
-
-          if (y > innerHeight + fontSize && Math.random() > .975) d.y = 0;
-          d.y += d.speed;
-        }
-      }
-
-      readPalette();
-      resize();
-      window.addEventListener('resize', resize);
-
-      if (!reduced) {
-        rafId = requestAnimationFrame(drawFrame);
-        document.addEventListener('visibilitychange', () => {
-          stopped = document.hidden;
-          if (!stopped) { last = 0; rafId = requestAnimationFrame(drawFrame); }
-          else cancelAnimationFrame(rafId);
-        });
-      }
-
-      return {
-        refresh() {
-          readPalette();
-          clear();
-          if (reduced) drawStatic();
-        }
-      };
-    })();
-
-    // ── Темы ──
-    const root = document.documentElement;
-    const swatches = document.querySelectorAll('.swatch');
-    const modeToggle = document.getElementById('modeToggle');
-
-    function syncThemeControls() {
-      const accent = root.dataset.accent;
-      document.querySelectorAll('.swatch').forEach(s => {
-        s.setAttribute('aria-pressed', String(s.dataset.accentChoice === accent));
-      });
-      const light = root.dataset.mode === 'light';
-      modeToggle.title = light ? 'Тёмная тема' : 'Светлая тема';
-      modeToggle.setAttribute('aria-label', light ? 'Переключить на тёмную тему' : 'Переключить на светлую тему');
-    }
-
-    swatches.forEach(swatch => {
-      swatch.addEventListener('click', () => {
-        root.dataset.accent = swatch.dataset.accentChoice;
-        try { localStorage.setItem('theme-accent', root.dataset.accent); } catch (e) {}
-        syncThemeControls();
-        Matrix.refresh();
+        activate(el.dataset.tabLink);
       });
     });
 
-    modeToggle.addEventListener('click', () => {
-      root.dataset.mode = root.dataset.mode === 'light' ? 'dark' : 'light';
-      try { localStorage.setItem('theme-mode', root.dataset.mode); } catch (e) {}
-      syncThemeControls();
-      Matrix.refresh();
+    const modeToggle = document.getElementById("modeToggle");
+    modeToggle.addEventListener("click", () => {
+      const next = document.documentElement.dataset.mode === "light" ? "dark" : "light";
+      document.documentElement.dataset.mode = next;
+      try { localStorage.setItem("theme-mode", next); } catch (e) {}
     });
 
-    syncThemeControls();
+    if (location.hash) activate(location.hash.slice(1));
   </script>
 </body>
 </html>
