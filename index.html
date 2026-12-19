@@ -3,40 +3,348 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Тестовая страница</title>
+  <title>Duckerer</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #05080a;
+      --panel: rgba(6, 12, 10, .72);
+      --border: rgba(0, 255, 130, .22);
+      --green: #00ff88;
+      --green-dim: #16c96b;
+      --text: #d7f5e6;
+      --muted: #7fa894;
+    }
+
+    html, body { height: 100%; }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
       min-height: 100vh;
+      overflow: hidden;
+    }
+
+    #matrix {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, .78) 100%),
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px);
+    }
+
+    header, main, footer {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ── Вкладки сверху ── */
+    header {
+      display: flex;
+      justify-content: center;
+      padding: 18px 16px 0;
+    }
+
+    nav.tabs {
+      display: flex;
+      gap: 4px;
+      padding: 5px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 0 24px rgba(0, 255, 136, .08);
+    }
+
+    nav.tabs button {
+      font: inherit;
+      font-size: .85rem;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: color .2s, background .2s, box-shadow .2s;
+      white-space: nowrap;
+    }
+
+    nav.tabs button:hover { color: var(--text); background: rgba(0, 255, 136, .07); }
+
+    nav.tabs button.active {
+      color: #03150c;
+      background: var(--green);
+      font-weight: 700;
+      box-shadow: 0 0 16px rgba(0, 255, 136, .45);
+    }
+
+    /* ── Контент ── */
+    main {
+      flex: 1;
       display: grid;
       place-items: center;
-      background: #0f1115;
-      color: #e8eaf0;
+      padding: 24px 16px;
+      min-height: 0;
     }
-    main {
+
+    .panel {
+      width: min(620px, 100%);
+      padding: 36px 32px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 0 40px rgba(0, 255, 136, .08), inset 0 0 60px rgba(0, 255, 136, .03);
       text-align: center;
-      padding: 2rem;
-      max-width: 560px;
     }
-    h1 { font-size: 2.4rem; margin-bottom: .75rem; }
-    p { color: #9aa3b2; line-height: 1.6; }
-    .badge {
-      display: inline-block;
-      margin-top: 1.5rem;
-      padding: .4rem .9rem;
-      border-radius: 999px;
-      background: #1b2330;
-      color: #6ee7b7;
+
+    .panel h1 {
+      font-size: clamp(1.6rem, 5vw, 2.4rem);
+      margin-bottom: 12px;
+      color: var(--green);
+      text-shadow: 0 0 18px rgba(0, 255, 136, .5);
+      letter-spacing: -.02em;
+    }
+
+    .panel p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: .95rem;
+    }
+
+    .panel p + p { margin-top: 8px; }
+
+    .panel .prompt { color: var(--green-dim); }
+
+    .panel ul {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+      text-align: left;
+    }
+
+    .panel ul li {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(0, 255, 136, .04);
+      font-size: .9rem;
+    }
+
+    .panel ul li span { color: var(--green); }
+
+    .section { display: none; animation: fade .28s ease; }
+    .section.active { display: block; }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Соцсети снизу ── */
+    footer {
+      display: flex;
+      justify-content: center;
+      padding: 0 16px 22px;
+    }
+
+    .socials {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .socials a {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--text);
+      text-decoration: none;
       font-size: .85rem;
+      transition: transform .2s, border-color .2s, box-shadow .2s, color .2s;
+    }
+
+    .socials a svg { width: 18px; height: 18px; fill: currentColor; }
+
+    .socials a:hover {
+      transform: translateY(-2px);
+      border-color: var(--green);
+      color: var(--green);
+      box-shadow: 0 0 20px rgba(0, 255, 136, .28);
+    }
+
+    @media (max-width: 520px) {
+      nav.tabs { width: 100%; overflow-x: auto; }
+      nav.tabs button { flex: 1; padding: 8px 10px; font-size: .78rem; }
+      .panel { padding: 26px 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .section { animation: none; }
+      .socials a { transition: none; }
     }
   </style>
 </head>
 <body>
+  <canvas id="matrix" aria-hidden="true"></canvas>
+
+  <header>
+    <nav class="tabs" role="tablist" aria-label="Разделы">
+      <button class="active" data-tab="home" role="tab" aria-selected="true">Главная</button>
+      <button data-tab="about" role="tab" aria-selected="false">Обо мне</button>
+      <button data-tab="projects" role="tab" aria-selected="false">Проекты</button>
+      <button data-tab="contacts" role="tab" aria-selected="false">Контакты</button>
+    </nav>
+  </header>
+
   <main>
-    <h1>Привет, мир!</h1>
-    <p>Это тестовая страница, опубликованная на GitHub Pages.</p>
-    <div class="badge">GitHub Pages работает</div>
+    <section class="panel section active" id="home">
+      <h1>Duckerer</h1>
+      <p><span class="prompt">$</span> whoami</p>
+      <p>Добро пожаловать на мою тестовую страницу. Фон живёт своей жизнью, а вкладки сверху переключают разделы.</p>
+    </section>
+
+    <section class="panel section" id="about">
+      <h1>Обо мне</h1>
+      <p>Пишу код, ковыряю Linux и собираю всякие штуки.</p>
+      <p>Эта страница — эксперимент с GitHub Pages, canvas-анимацией и чистым CSS.</p>
+    </section>
+
+    <section class="panel section" id="projects">
+      <h1>Проекты</h1>
+      <ul>
+        <li><span>test-site</span> — эта самая страница</li>
+        <li><span>…</span> — здесь скоро появятся другие проекты</li>
+      </ul>
+    </section>
+
+    <section class="panel section" id="contacts">
+      <h1>Контакты</h1>
+      <p>Пиши в Telegram или заглядывай на GitHub — ссылки ниже.</p>
+    </section>
   </main>
+
+  <footer>
+    <div class="socials">
+      <a href="https://t.me/duckererer" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+        Telegram
+      </a>
+      <a href="https://github.com/Duckerer" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        GitHub
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    // ── Вкладки ──
+    const tabs = document.querySelectorAll('nav.tabs button');
+    const sections = document.querySelectorAll('.section');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+
+        sections.forEach(s => s.classList.toggle('active', s.id === tab.dataset.tab));
+      });
+    });
+
+    // ── Matrix-фон ──
+    (() => {
+      const canvas = document.getElementById('matrix');
+      const ctx = canvas.getContext('2d');
+      const glyphs = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ<>{}[]=+*#$%&@';
+      const fontSize = 16;
+      let columns, drops, rafId;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(innerWidth * dpr);
+        canvas.height = Math.floor(innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        columns = Math.ceil(innerWidth / fontSize);
+        drops = Array.from({ length: columns }, () => Math.random() * -50);
+        ctx.fillStyle = '#05080a';
+        ctx.fillRect(0, 0, innerWidth, innerHeight);
+      }
+
+      let last = 0;
+      function draw(now) {
+        rafId = requestAnimationFrame(draw);
+        if (now - last < 50) return; // ~20 fps
+        last = now;
+
+        ctx.fillStyle = 'rgba(5, 8, 10, 0.09)';
+        ctx.fillRect(0, 0, innerWidth, innerHeight);
+        ctx.font = fontSize + 'px ui-monospace, monospace';
+
+        for (let i = 0; i < columns; i++) {
+          const char = glyphs[Math.floor(Math.random() * glyphs.length)];
+          const x = i * fontSize;
+          const y = drops[i] * fontSize;
+
+          ctx.fillStyle = '#c8ffe0';
+          ctx.fillText(char, x, y);
+          ctx.fillStyle = 'rgba(0, 255, 136, 0.75)';
+          ctx.fillText(char, x, y - fontSize);
+
+          if (y > innerHeight && Math.random() > 0.975) drops[i] = 0;
+          drops[i] += 1;
+        }
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      if (reduced) {
+        // статичный кадр без анимации
+        ctx.font = fontSize + 'px ui-monospace, monospace';
+        for (let i = 0; i < columns; i++) {
+          for (let r = 0; r < innerHeight / fontSize; r += 2) {
+            ctx.fillStyle = 'rgba(0, 255, 136, ' + (Math.random() * 0.35 + 0.05) + ')';
+            ctx.fillText(glyphs[Math.floor(Math.random() * glyphs.length)], i * fontSize, r * fontSize);
+          }
+        }
+      } else {
+        rafId = requestAnimationFrame(draw);
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) cancelAnimationFrame(rafId);
+          else { last = 0; rafId = requestAnimationFrame(draw); }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
