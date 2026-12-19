@@ -657,6 +657,7 @@
         <button class="active" data-tab="home" role="tab" aria-selected="true">Главная</button>
         <button data-tab="about" role="tab" aria-selected="false">Обо мне</button>
         <button data-tab="projects" role="tab" aria-selected="false">Проекты</button>
+        <button data-tab="linuxfromhard" role="tab" aria-selected="false">LinuxFromHard</button>
         <button data-tab="contacts" role="tab" aria-selected="false">Контакты</button>
       </nav>
 
@@ -725,6 +726,33 @@
             </a>
           </li>
         </ul>
+      </section>
+
+      <section class="panel section" id="linuxfromhard" role="tabpanel">
+        <div class="meta">~/linuxfromhard</div>
+        <h1 class="page-title">LinuxFromHard</h1>
+        <p><strong>Linux From Hard</strong> — собственный дистрибутив Linux. Загрузчик, init, сервисы, система пользователей, shell, пакетный менеджер и ручная установка написаны на C и ассемблере.</p>
+        <p>Установка выполняется только командами: MBR, LFHC-конфиг, stage2/stage3, ядро и сжатый rootfs пишутся через <code>dd</code>, <code>printf</code> и <code>xz</code>. Live ISO весит ~133 МиБ.</p>
+        <div class="release">
+          <div class="release-head">
+            <span class="release-version">v0.0.1-dev</span>
+            <span class="release-date">19.12.2026</span>
+          </div>
+          <ul>
+            <li>Свой загрузчик lfh-boot, init lfh-init, сервисы и пользователи</li>
+            <li>Свои утилиты lfh-core, sudo/su, пакетный менеджер pain</li>
+            <li>Live ISO ~133 МиБ и ручная установка командами</li>
+          </ul>
+          <a class="release-link" href="https://github.com/Duckerer/LinuxFromHard" target="_blank" rel="noopener noreferrer">
+            Репозиторий
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+          <br>
+          <a class="release-link" href="https://github.com/Duckerer/LinuxFromHard/releases/tag/v0.0.1-dev" target="_blank" rel="noopener noreferrer">
+            Скачать ISO
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+        </div>
       </section>
 
       <section class="panel section" id="contacts" role="tabpanel">
